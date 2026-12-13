@@ -1,0 +1,74 @@
+{% extends 'boutique/base.html' %}
+{% load humanize %}
+
+{% block title %}Messagerie — Maison{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{% url 'boutique:liste_produits' %}">Collection</a>
+            <span aria-hidden="true">/</span>
+            <span>Messagerie</span>
+        </nav>
+
+        <div class="page-head-grid">
+            <div>
+                <p class="section-index">Échanges</p>
+                <h1>Messagerie</h1>
+                <p class="page-subtitle">
+                    Vos conversations avec les autres membres de la maison.
+                    {% if total_non_lus %}{{ total_non_lus }} message{{ total_non_lus|pluralize }} non lu{{ total_non_lus|pluralize }}.{% endif %}
+                </p>
+            </div>
+            <span class="page-head-mark" aria-hidden="true">{{ conversations|length|stringformat:"02d" }}</span>
+        </div>
+    </div>
+</section>
+
+<section class="form-section inbox-section">
+    <div class="container">
+        {% if conversations %}
+            <ul class="conversation-list">
+                {% for convo in conversations %}
+                    <li>
+                        {% if convo.produit %}
+                            <a class="conversation-item{% if convo.non_lus %} is-unread{% endif %}" href="{% url 'boutique:conversation_produit' convo.autre.pk convo.produit.pk %}">
+                        {% else %}
+                            <a class="conversation-item{% if convo.non_lus %} is-unread{% endif %}" href="{% url 'boutique:conversation' convo.autre.pk %}">
+                        {% endif %}
+                            <span class="avatar" aria-hidden="true">{{ convo.autre.username|slice:":2"|upper }}</span>
+                            <span class="conversation-body">
+                                <span class="conversation-top">
+                                    <strong>{{ convo.autre.username }}</strong>
+                                    <time datetime="{{ convo.dernier.date_envoi|date:'c' }}">{{ convo.dernier.date_envoi|naturaltime }}</time>
+                                </span>
+                                {% if convo.produit %}
+                                    <span class="conversation-product">À propos de « {{ convo.produit.nom }} »</span>
+                                {% endif %}
+                                <span class="conversation-preview">
+                                    {% if convo.dernier.expediteur_id == user.id %}Vous : {% endif %}{{ convo.dernier.corps|truncatechars:90 }}
+                                </span>
+                            </span>
+                            {% if convo.non_lus %}
+                                <span class="unread-badge" aria-label="{{ convo.non_lus }} message{{ convo.non_lus|pluralize }} non lu{{ convo.non_lus|pluralize }}">{{ convo.non_lus }}</span>
+                            {% endif %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon conversation-arrow"><path d="M9 6l6 6-6 6"/></svg>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-index">00</span>
+                <h3>Aucune conversation pour l'instant.</h3>
+                <p>Ouvrez la fiche d'une pièce et contactez la personne qui la propose — les échanges apparaîtront ici.</p>
+                <a href="{% url 'boutique:liste_produits' %}" class="btn btn-primary">
+                    Voir la collection
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

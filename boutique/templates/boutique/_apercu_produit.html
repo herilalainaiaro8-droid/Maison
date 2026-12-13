@@ -1,0 +1,29 @@
+{% load humanize %}
+<aside class="form-aside" aria-label="Aperçu de la pièce">
+    <div class="preview-card">
+        <div class="preview-head">
+            <span>Aperçu</span>
+            <span>Fiche produit</span>
+        </div>
+
+        <div class="preview-media" data-preview-media>
+            {% if produit.image %}
+                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" data-preview-image>
+            {% else %}
+                <span class="preview-placeholder" data-preview-placeholder>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9" r="1.5"/></svg>
+                    <span>Photo</span>
+                </span>
+            {% endif %}
+            <span class="preview-index">N°</span>
+        </div>
+
+        <div class="preview-body">
+            <h2 class="preview-title" data-preview-nom>{{ produit.nom|default:"Nom de la pièce" }}</h2>
+            <p class="preview-price"><span data-preview-prix>{% if produit %}{{ produit.prix|floatformat:0|intcomma }}{% else %}0{% endif %}</span> <small>Ar</small></p>
+            <p class="preview-desc" data-preview-desc>{% if produit %}{{ produit.description|truncatechars:150 }}{% else %}La description de la pièce apparaîtra ici.{% endif %}</p>
+        </div>
+    </div>
+
+    <p class="preview-caption">La pièce telle qu'elle apparaîtra dans la collection.</p>
+</aside>

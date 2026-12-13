@@ -1,0 +1,44 @@
+{% extends 'boutique/base.html' %}
+
+{% block title %}Nouvelle pièce — Maison{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{% url 'boutique:liste_produits' %}">Collection</a>
+            <span aria-hidden="true">/</span>
+            <span>Nouvelle pièce</span>
+        </nav>
+
+        <div class="page-head-grid">
+            <div>
+                <p class="section-index">La collection</p>
+                <h1>Ajouter une pièce</h1>
+                <p class="page-subtitle">Un nom, une photo, quelques mots. Voilà l'essentiel.</p>
+            </div>
+            <span class="page-head-mark" aria-hidden="true">01</span>
+        </div>
+    </div>
+</section>
+
+<section class="form-section">
+    <div class="container form-layout">
+        <div class="form-card">
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                {% include 'boutique/_form_fields.html' %}
+                <div class="form-actions">
+                    <a href="{% url 'boutique:liste_produits' %}" class="btn btn-quiet">Annuler</a>
+                    <button type="submit" class="btn btn-primary">
+                        Enregistrer la pièce
+                        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {% include 'boutique/_apercu_produit.html' %}
+    </div>
+</section>
+{% endblock %}

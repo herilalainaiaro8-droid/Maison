@@ -1,0 +1,49 @@
+{% if form.non_field_errors %}
+    <div class="form-alert" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+{% endif %}
+
+<div class="form-row">
+    <div class="field">
+        <label for="{{ form.nom.id_for_label }}">{{ form.nom.label }}</label>
+        {{ form.nom }}
+        {% for error in form.nom.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+
+    <div class="field">
+        <label for="{{ form.prix.id_for_label }}">{{ form.prix.label }}</label>
+        <div class="price-input">
+            {{ form.prix }}
+            <span class="price-suffix">Ar</span>
+        </div>
+        {% for error in form.prix.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+    </div>
+</div>
+
+<div class="field">
+    <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+    {{ form.description }}
+    {% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+</div>
+
+<div class="field">
+    <label for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+    <div class="file-drop" data-file-drop>
+        <div class="file-preview" data-file-preview>
+            {% if produit.image %}
+                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}">
+            {% else %}
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9" r="1.5"/></svg>
+                <span>Photo</span>
+            {% endif %}
+        </div>
+        <div class="file-drop-body">
+            <strong>Glissez une photo ici</strong>
+            <span>ou parcourez vos fichiers</span>
+            {{ form.image }}
+            <button type="button" class="btn btn-outline btn-sm" data-file-trigger>Choisir une photo</button>
+        </div>
+    </div>
+    {% for error in form.image.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+</div>

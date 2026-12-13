@@ -1,0 +1,78 @@
+{% extends 'boutique/base.html' %}
+{% load humanize %}
+
+{% block title %}{{ autre.username }} — Messagerie — Maison{% endblock %}
+
+{% block content %}
+<section class="page-head conversation-head">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{% url 'boutique:liste_produits' %}">Collection</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'boutique:boite_reception' %}">Messagerie</a>
+            <span aria-hidden="true">/</span>
+            <span>{{ autre.username }}</span>
+        </nav>
+
+        <div class="conversation-head-grid">
+            <span class="avatar avatar-lg" aria-hidden="true">{{ autre.username|slice:":2"|upper }}</span>
+            <div>
+                <p class="section-index">Conversation</p>
+                <h1>{{ autre.username }}</h1>
+                {% if produit %}
+                    <p class="page-subtitle">À propos de <a class="inline-link" href="{% url 'boutique:detail_produit' produit.pk %}">« {{ produit.nom }} »</a></p>
+                {% else %}
+                    <p class="page-subtitle">Conversation générale</p>
+                {% endif %}
+            </div>
+            {% if produit %}
+                <a class="conversation-product-chip" href="{% url 'boutique:detail_produit' produit.pk %}">
+                    {% if produit.image %}<img src="{{ produit.image.url }}" alt="{{ produit.nom }}">{% endif %}
+                    <span>{{ produit.nom }}</span>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="form-section chat-section">
+    <div class="container chat-layout">
+        <div class="chat-thread" aria-live="polite">
+            {% if fil %}
+                {% for msg in fil %}
+                    <div class="chat-row{% if msg.expediteur_id == user.id %} chat-row-me{% endif %}">
+                        <div class="chat-bubble{% if msg.expediteur_id == user.id %} chat-bubble-me{% endif %}">
+                            <p>{{ msg.corps|linebreaksbr }}</p>
+                            <span class="chat-meta">
+                                <time datetime="{{ msg.date_envoi|date:'c' }}">{{ msg.date_envoi|naturaltime }}</time>
+                                {% if msg.expediteur_id == user.id %}
+                                    · {% if msg.lu %}Lu{% else %}Envoyé{% endif %}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="chat-empty">
+                    <p>Aucun message pour l'instant.</p>
+                    <span>Écrivez le premier — {{ autre.username }} recevra votre message dans sa messagerie.</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <form method="post" class="chat-composer" novalidate>
+            {% csrf_token %}
+            <label class="visually-hidden" for="{{ form.corps.id_for_label }}">Votre message</label>
+            {{ form.corps }}
+            {% for error in form.corps.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            <div class="chat-composer-foot">
+                <span class="chat-hint">Entrée pour envoyer · Maj+Entrée pour un saut de ligne</span>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    Envoyer
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></svg>
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

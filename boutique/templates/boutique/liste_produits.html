@@ -1,0 +1,138 @@
+{% extends 'boutique/base.html' %}
+{% load humanize %}
+
+{% block title %}Collection — Maison{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span>Collection permanente</p>
+            <h1>Des pièces<br><em>qui restent.</em></h1>
+            <p class="hero-lead">
+                Une sélection resserrée d'objets simples et bien faits. Des matières honnêtes,
+                des formes justes, un prix qui leur ressemble.
+            </p>
+            <div class="hero-actions">
+                <a href="#selection" class="btn btn-primary">
+                    Explorer la sélection
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </a>
+                <a href="{% url 'boutique:ajouter_produit' %}" class="btn btn-link">Ajouter une pièce</a>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hero-plate">
+                <span class="plate-index">N° 01</span>
+                <div class="plate-shape plate-shape-clay"></div>
+                <div class="plate-shape plate-shape-olive"></div>
+                <span class="plate-line"></span>
+                <span class="plate-caption">Collection 2026<br><strong>Objets choisis</strong></span>
+            </div>
+
+            <div class="hero-seal">
+                <svg viewBox="0 0 140 140">
+                    <defs>
+                        <path id="sealPath" d="M70,70 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/>
+                    </defs>
+                    <text><textPath href="#sealPath" startOffset="0">MAISON · PIÈCES CHOISIES · 2026 · </textPath></text>
+                </svg>
+                <span class="seal-center">m.</span>
+            </div>
+
+            <span class="hero-place">Antananarivo · Madagascar</span>
+        </div>
+    </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+    <div class="container ticker-inner">
+        <span>Sélection permanente</span>
+        <span class="ticker-dot"></span>
+        <span>Édition 2026</span>
+        <span class="ticker-dot"></span>
+        <span>Matières &amp; détails</span>
+    </div>
+</div>
+
+<section class="collection" id="selection">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <p class="section-index">02 — La sélection</p>
+                <h2>Toutes les pièces</h2>
+            </div>
+            <p class="section-count">
+                {{ nombre_produits }} pièce{{ nombre_produits|pluralize }}
+            </p>
+        </div>
+
+        {% if produits %}
+            <div class="product-grid">
+                {% for produit in produits %}
+                    <article class="product-card">
+                        <a class="card-media" href="{% url 'boutique:detail_produit' produit.pk %}" aria-label="Voir {{ produit.nom }}">
+                            {% if produit.image %}
+                                <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" loading="lazy">
+                            {% else %}
+                                <span class="media-placeholder">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9" r="1.5"/></svg>
+                                    <span>Sans image</span>
+                                </span>
+                            {% endif %}
+                            <span class="card-index">N° {{ forloop.counter|stringformat:"02d" }}</span>
+                            <span class="card-overlay"><span>Voir la pièce</span></span>
+                        </a>
+
+                        <div class="card-body">
+                            <div class="card-top">
+                                <h3 class="card-title">
+                                    <a href="{% url 'boutique:detail_produit' produit.pk %}">{{ produit.nom }}</a>
+                                </h3>
+                                <span class="price">{{ produit.prix|floatformat:0|intcomma }} <small>Ar</small></span>
+                            </div>
+                            <p class="card-desc">{{ produit.description|truncatechars:110 }}</p>
+                            <p class="card-owner">Proposée par {{ produit.proprietaire.username|default:"la maison" }}</p>
+                            <div class="card-foot">
+                                <a class="card-link" href="{% url 'boutique:detail_produit' produit.pk %}">
+                                    Découvrir
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                                </a>
+                                {% if user.is_authenticated %}{% if user.is_staff or produit.proprietaire_id == user.id %}
+                                <div class="card-tools">
+                                    <a class="icon-btn" href="{% url 'boutique:modifier_produit' produit.pk %}" title="Modifier {{ produit.nom }}" aria-label="Modifier {{ produit.nom }}">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                    </a>
+                                    <a class="icon-btn icon-btn-danger" href="{% url 'boutique:supprimer_produit' produit.pk %}" title="Supprimer {{ produit.nom }}" aria-label="Supprimer {{ produit.nom }}">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+                                    </a>
+                                </div>
+                                {% endif %}{% endif %}
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <span class="empty-index">N° 00</span>
+                <h3>La collection attend sa première pièce.</h3>
+                <p>Un objet, une photo, quelques mots. Le reste vient naturellement.</p>
+                <a href="{% url 'boutique:ajouter_produit' %}" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 5v14M5 12h14"/></svg>
+                    Créer la première pièce
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="statement">
+    <div class="container statement-inner">
+        <p class="section-index">03 — La maison</p>
+        <blockquote>« Le bel objet n'est pas celui qui brille. C'est celui qu'on garde. »</blockquote>
+        <p class="statement-note">Une sélection resserrée, pensée pour durer — et pour se transmettre.</p>
+    </div>
+</section>
+{% endblock %}

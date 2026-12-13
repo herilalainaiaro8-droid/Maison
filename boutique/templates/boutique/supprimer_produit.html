@@ -1,0 +1,42 @@
+{% extends 'boutique/base.html' %}
+
+{% block title %}Retirer {{ produit.nom }} — Maison{% endblock %}
+
+{% block content %}
+<section class="confirm-section">
+    <div class="container">
+        <div class="confirm-card">
+            <span class="page-head-mark" aria-hidden="true">×</span>
+            <p class="section-index">Suppression définitive</p>
+            <h1>Retirer cette pièce ?</h1>
+            <p class="confirm-text">
+                « {{ produit.nom }} » quittera la collection, avec sa photo.
+                Cette action ne peut pas être annulée.
+            </p>
+
+            <div class="confirm-product">
+                <div class="confirm-thumb">
+                    {% if produit.image %}
+                        <img src="{{ produit.image.url }}" alt="{{ produit.nom }}">
+                    {% else %}
+                        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="9" r="1.5"/></svg>
+                    {% endif %}
+                </div>
+                <div>
+                    <strong>{{ produit.nom }}</strong>
+                    <span>M-{{ produit.pk|stringformat:"04d" }}</span>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'boutique:confirmer_suppression' produit.pk %}" class="confirm-actions">
+                {% csrf_token %}
+                <a href="{% url 'boutique:detail_produit' produit.pk %}" class="btn btn-quiet">Conserver la pièce</a>
+                <button type="submit" class="btn btn-danger">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>
+                    Supprimer définitivement
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

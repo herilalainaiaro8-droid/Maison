@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Base de données locale
+db.sqlite3
+
+# Divers
+.DS_Store
+*.log

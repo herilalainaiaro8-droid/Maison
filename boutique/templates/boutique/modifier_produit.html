@@ -1,0 +1,46 @@
+{% extends 'boutique/base.html' %}
+
+{% block title %}Modifier {{ produit.nom }} — Maison{% endblock %}
+
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a href="{% url 'boutique:liste_produits' %}">Collection</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'boutique:detail_produit' produit.pk %}">{{ produit.nom }}</a>
+            <span aria-hidden="true">/</span>
+            <span>Modification</span>
+        </nav>
+
+        <div class="page-head-grid">
+            <div>
+                <p class="section-index">La pièce</p>
+                <h1>Modifier</h1>
+                <p class="page-subtitle">{{ produit.nom }}</p>
+            </div>
+            <span class="page-head-mark" aria-hidden="true">M</span>
+        </div>
+    </div>
+</section>
+
+<section class="form-section">
+    <div class="container form-layout">
+        <div class="form-card">
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                {% include 'boutique/_form_fields.html' %}
+                <div class="form-actions">
+                    <a href="{% url 'boutique:detail_produit' produit.pk %}" class="btn btn-quiet">Annuler</a>
+                    <button type="submit" class="btn btn-primary">
+                        Enregistrer les modifications
+                        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {% include 'boutique/_apercu_produit.html' %}
+    </div>
+</section>
+{% endblock %}
